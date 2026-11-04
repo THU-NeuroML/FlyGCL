@@ -1,0 +1,48 @@
+seeds: [42, 43, 44]
+skill:
+  sessions: 4
+  r_d: 0.5
+  r_b: 0.3
+anticipation:
+  sessions: 8
+  r_d: 0.5
+  r_b: 0.3
+training:
+  epochs: 1
+  batch_size: 32
+  lr: 0.0005
+  weight_decay: 0.0005
+  grad_clip: 5.0
+runtime:
+  device: cuda
+  num_workers: 0
+  save_checkpoints: false
+data:
+  skill_train_pairs: data/skill_train.txt
+  skill_val_pairs: data/skill_val.txt
+  skill_ego_features: data/ego_features
+  skill_exo_features: data/exo_features
+  anticipation_annotations: data/anticipation_annotations
+  anticipation_procedures: data/video_meta_downsampled.json
+  anticipation_features: data/anticipation_features
+model:
+  num_filters: 3
+  attention_hidden_dim: 512
+  analytic_expansion_dim: 512
+  router_expansion_dim: 512
+  ridge: 1.0
+  bottleneck: 128
+  router_score_scale: 8.0
+  router_temperature: 1.0
+  entropy_threshold: 0.85
+  global_weight: 0.25
+  expert_weight: 1.0
+  distill_weight: 0.10
+  ema_rates: [0.9, 0.99]
+  reliability_temperature: 0.20
+  reliability_min_scale: 0.25
+  reliability_max_scale: 1.5
+  reliability_min_observations: 256
+  skill_triplet_weight: 0.50
+  relation_hidden_dim: 256
+  rn_weight: 0.50

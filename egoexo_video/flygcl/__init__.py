@@ -1,3 +1,5 @@
-"""FlyGCL reproducibility implementation."""
+"""FlyGCL models for the EgoExoLearn continual benchmarks."""
 
-__version__ = "1.0.0"
+from .models import FlyGCLActionModel, FlyGCLSkillModel
+
+__all__ = ["FlyGCLActionModel", "FlyGCLSkillModel"]

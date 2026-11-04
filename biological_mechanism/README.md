@@ -1,5 +1,7 @@
 # Biological mechanism experiments
 
+Start with the [CPU demo notebook](cpu_demo.ipynb) for a single-seed comparison of Baseline, EL, MoE, and MoE+EL using bundled FlyWire connection statistics. It includes installation, data visualization, model summaries, training progress, and evaluation; the full experiment protocol follows below.
+
 This package contains the controlled olfactory continual-learning experiments used to study the biological mechanisms behind FlyGCL. The model follows the population scale of the *Drosophila* olfactory pathway:
 
 ```text
@@ -39,8 +41,11 @@ No replay or additional training samples are used.
 
 ```text
 biological_mechanism/
+├── cpu_demo.ipynb
+├── demo_utils.py
+├── demo_assets/  # Bundled FlyWire connection statistics
 ├── flymodel/
-│   ├── baseline/  # Audited data generation and the Disjoint single-head baseline
+│   ├── baseline/  # Data generation and the Disjoint single-head baseline
 │   └── main/      # Inherited experts, temporal heads, routing, and blurry streams
 └── requirements.txt
 ```
@@ -60,16 +65,22 @@ The runners accept any PyTorch device string through `--device`; use `cpu` for a
 
 ## Data assets
 
-The experiment reads immutable per-seed assets from `data/olfactory/`. The data builder accepts the FlyWire tables `classification.csv`, `consolidated_cell_types.csv`, and `connections_princeton.csv`, together with a PN–KC statistics JSON file:
+The experiment reads per-seed assets from `data/olfactory/`. Download `classification.csv`, `consolidated_cell_types.csv`, and the thresholded `connections_princeton.csv` from [FlyWire Codex](https://codex.flywire.ai/api/download) into one directory. Both `.csv` and `.csv.gz` files are supported. First derive the PN–KC statistics from these tables, then generate the experiment assets:
 
 ```bash
+python -m flymodel.baseline.prepare_connectome \
+  --raw-flywire-root /path/to/flywire_tables \
+  --output data/flywire_stats.json
+
 python -m flymodel.baseline.run \
   --raw-flywire-root /path/to/flywire_tables \
-  --pn-kc-stats /path/to/flywire_stats.json \
+  --pn-kc-stats data/flywire_stats.json \
   prepare-data
 ```
 
-This generates the prototype dataset, fixed train/test samples, ORN–PN weights, PN–KC matrix, metadata, hashes, and audit records for the formal seeds.
+The first command aggregates connections from the 50 included olfactory glomeruli to connected KCs and preserves the matrix order of the nonzero weights. The second generates the prototype dataset, fixed train/test samples, ORN–PN weights, PN–KC matrix, and source metadata for the formal seeds.
+
+After preparation, training uses the generated assets and their recorded hashes; the original tables and PN–KC statistics JSON do not need to remain accessible.
 
 ## Reproduce the formal experiments
 

@@ -1,15 +1,21 @@
 """Uniform prototype dataset, frozen power regions, and FlyWire sampling."""
 from __future__ import annotations
-import csv, json, os, re, shutil
+import json, os, re, shutil
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Iterator
 import numpy as np
 from .audit import array_record, atomic_json, canonical_sha256, file_sha256
 from .config import Config
+from .prepare_connectome import find_table, read_table
 
 ORN_TYPE = re.compile(r"^ORN_([^,]+)$")
 PN_TYPE = re.compile(r"^([^_+]+)_(?:adPN|lPN|vPN|lvPN|ilPN|il2PN|l2PN)$")
+
+def _asset_protocol(config: dict[str, Any]) -> dict[str, Any]:
+    """Retain every protocol parameter while allowing assets and sources to move."""
+    locations = {"data_root", "result_root", "raw_flywire_root", "pn_kc_stats_path"}
+    return {key: value for key, value in config.items() if key not in locations}
 
 def _rng(cfg: Config, seed: int, stream: int) -> np.random.Generator:
     return np.random.default_rng(np.random.SeedSequence([*cfg.seed_namespace, seed, stream]))
@@ -50,25 +56,20 @@ def fit_regions(train: np.ndarray, seed: int, cfg: Config):
     return centers,prices.astype(np.float32),history
 
 def extract_flywire_weights(raw_root: Path) -> tuple[np.ndarray,dict[str,Any]]:
-    paths=[raw_root/"classification.csv",raw_root/"consolidated_cell_types.csv",raw_root/"connections_princeton.csv"]
-    for path in paths:
-        if not path.is_file(): raise FileNotFoundError(path)
+    paths=[find_table(raw_root,name) for name in ("classification.csv","consolidated_cell_types.csv","connections_princeton.csv")]
     classes={"olfactory":set(),"ALPN":set()}
-    with paths[0].open(newline="",encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            if row["class"] in classes: classes[row["class"]].add(row["root_id"])
+    for row in read_table(paths[0],("root_id","class")):
+        if row["class"] in classes: classes[row["class"]].add(row["root_id"])
     orns={}; pns={}
-    with paths[1].open(newline="",encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            rid=row["root_id"]; primary=row["primary_type"].strip(); match=ORN_TYPE.fullmatch(primary) if rid in classes["olfactory"] else PN_TYPE.fullmatch(primary) if rid in classes["ALPN"] else None
-            if match: (orns if rid in classes["olfactory"] else pns)[rid]=match.group(1)
+    for row in read_table(paths[1],("root_id","primary_type")):
+        rid=row["root_id"]; primary=row["primary_type"].strip(); match=ORN_TYPE.fullmatch(primary) if rid in classes["olfactory"] else PN_TYPE.fullmatch(primary) if rid in classes["ALPN"] else None
+        if match: (orns if rid in classes["olfactory"] else pns)[rid]=match.group(1)
     shared=sorted(set(orns.values())&set(pns.values()))
     if len(shared)!=50: raise RuntimeError(f"expected 50 shared glomeruli, found {len(shared)}")
     pairs=defaultdict(int)
-    with paths[2].open(newline="",encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            og=orns.get(row["pre_root_id"]); pg=pns.get(row["post_root_id"])
-            if og is not None and og==pg and og in shared: pairs[(row["pre_root_id"],row["post_root_id"])]+=int(row["syn_count"])
+    for row in read_table(paths[2],("pre_root_id","post_root_id","syn_count")):
+        og=orns.get(row["pre_root_id"]); pg=pns.get(row["post_root_id"])
+        if og is not None and og==pg and og in shared: pairs[(row["pre_root_id"],row["post_root_id"])]+=int(row["syn_count"])
     values=np.asarray(sorted(pairs.values()),dtype=np.float32)
     if len(values)!=9_754 or float(values.min())!=5: raise RuntimeError(f"expected 9754 FlyWire edges with minimum 5, found n={len(values)} min={values.min() if len(values) else None}")
     return values,{"shared_glomeruli":shared,"edge_count":len(values),"minimum":float(values.min()),"sources":{p.name:{"sha256":file_sha256(p),"bytes":p.stat().st_size} for p in paths}}
@@ -113,7 +114,8 @@ def prepare_seed(seed: int, cfg: Config) -> Path:
 def load_seed(seed:int,cfg:Config)->dict[str,Any]:
     root=cfg.data_root/f"seed_{seed}"; metadata=json.loads((root/"metadata.json").read_text()); fingerprint=metadata.pop("fingerprint",None)
     if metadata.get("schema_version")!=2 or metadata.get("experiment")!="olfactory_fixed_encoder_assets" or metadata.get("status")!="complete" or metadata.get("seed")!=seed: raise RuntimeError("data metadata identity mismatch")
-    if metadata.get("config")!=cfg.to_dict() or fingerprint!=canonical_sha256(metadata): raise RuntimeError("data configuration/fingerprint mismatch")
+    recorded_config=metadata.get("config")
+    if not isinstance(recorded_config,dict) or _asset_protocol(recorded_config)!=_asset_protocol(cfg.to_dict()) or fingerprint!=canonical_sha256(metadata): raise RuntimeError("data configuration/fingerprint mismatch")
     metadata["fingerprint"]=fingerprint; expected={"prototypes.npy":((cfg.n_classes,cfg.odor_dim),np.dtype("float32")),"train_samples.npy":((cfg.n_train,cfg.odor_dim),np.dtype("float32")),"test_samples.npy":((cfg.n_test,cfg.odor_dim),np.dtype("float32")),"train_labels.npy":((cfg.n_train,),np.dtype("uint8")),"test_labels.npy":((cfg.n_test,),np.dtype("uint8")),"centers.npy":((cfg.n_regions,cfg.odor_dim),np.dtype("float32")),"prices.npy":((cfg.n_regions,),np.dtype("float32")),"stage_order.npy":((cfg.n_regions,),np.dtype("uint8")),"train_regions.npy":((cfg.n_train,),np.dtype("uint8")),"test_regions.npy":((cfg.n_test,),np.dtype("uint8")),"orn_pn.npy":((cfg.n_pn,cfg.orn_per_channel),np.dtype("float32")),"pn_kc.npy":((cfg.n_pn,cfg.n_kc),np.dtype("float32"))}
     if set(metadata.get("files",{}))!=set(expected): raise RuntimeError("data file manifest mismatch")
     arrays={}
@@ -125,7 +127,12 @@ def load_seed(seed:int,cfg:Config)->dict[str,Any]:
         arrays[name[:-4]]=array
     if sorted(arrays["stage_order"].tolist())!=list(range(cfg.n_regions)): raise RuntimeError("stage order mismatch")
     if not np.allclose(arrays["orn_pn"].sum(1),1,atol=1e-6) or np.any(np.count_nonzero(arrays["pn_kc"],axis=0)==0): raise RuntimeError("connection asset validation failed")
-    if metadata.get("pn_kc",{}).get("source",{}).get("sha256")!=file_sha256(cfg.pn_kc_stats_path): raise RuntimeError("PN-KC source provenance mismatch")
+    # Source files are preparation inputs; the fingerprint and array hashes above
+    # protect the recorded provenance and the actual matrix used for training.
+    source=metadata.get("pn_kc",{}).get("source",{})
+    source_hash=source.get("sha256"); source_bytes=source.get("bytes")
+    if not isinstance(source_hash,str) or re.fullmatch(r"[0-9a-f]{64}",source_hash) is None or not isinstance(source_bytes,int) or source_bytes<=0:
+        raise RuntimeError("PN-KC source provenance mismatch")
     for split in ("train","test"):
         samples=arrays[f"{split}_samples"]; labels=arrays[f"{split}_labels"]
         for start,x in blocks(samples,cfg.region_chunk_size):

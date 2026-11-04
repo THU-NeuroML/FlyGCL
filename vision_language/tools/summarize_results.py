@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize FlyGCL leaderboard JSON files using the historical conventions."""
+"""Summarize FlyGCL leaderboard JSON files."""
 
 from __future__ import annotations
 

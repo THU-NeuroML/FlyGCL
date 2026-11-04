@@ -19,7 +19,7 @@ def execute(cfg:Config,suite:str,seed:int,realization:int,condition:str,lr:float
         old=json.loads(output.read_text());
         if old.get("fingerprint",{}).get("sha256")!=fingerprint or old.get("status")!="complete": raise RuntimeError(f"invalid existing run: {output}")
         return output
-    started=time.time(); result=train(dataset,condition,Training(lr,device),seed,cfg,realization); result["identity"]=identity; result["fingerprint"]={"algorithm":"sha256-canonical-json","sha256":fingerprint,"configuration":configuration}; result["provenance"]={"independent_package":True,"legacy_runtime_imports":False,"data":configuration["data"],"source":configuration["source"]}; result["runtime"]={**configuration["runtime"],"seconds":time.time()-started}; atomic_json(output,result); print(output,flush=True); return output
+    started=time.time(); result=train(dataset,condition,Training(lr,device),seed,cfg,realization); result["identity"]=identity; result["fingerprint"]={"algorithm":"sha256-canonical-json","sha256":fingerprint,"configuration":configuration}; result["provenance"]={"data":configuration["data"],"source":configuration["source"]}; result["runtime"]={**configuration["runtime"],"seconds":time.time()-started}; atomic_json(output,result); print(output,flush=True); return output
 def selected_lr(cfg:Config)->float:
     payload=json.loads((cfg.result_root/"lr"/"selection.json").read_text())
     if payload.get("status")!="frozen" or payload.get("schema_version")!=2 or payload.get("experiment")!="olfactory_baseline_regions": raise RuntimeError("LR selection identity/status invalid")

@@ -16,8 +16,8 @@ run_method_tag: flygcl_cifar100
 
 # Si-Blurry GCL stream.
 gcl_disjoint_ratio: 50
-gcl_blurry_ratio: 50
-gcl_sessions: 10
+gcl_blurry_ratio: 30
+gcl_sessions: 5
 stream_seed: ${seed}
 session_epochs: 1
 strict_session_budget: true

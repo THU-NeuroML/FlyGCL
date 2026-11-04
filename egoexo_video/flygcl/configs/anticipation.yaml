@@ -1,35 +1,53 @@
-seed: 42
-data:
-  annotation_root: data/anticipation_annotations
-  segments: 10
-stream:
+seeds: [42, 43, 44]
+skill:
   sessions: 4
-  r_D: 0.50
-  r_B: 0.30
-model:
-  hidden_dim: 256
-  dropout: 0.15
+  r_d: 0.5
+  r_b: 0.3
+anticipation:
+  sessions: 8
+  r_d: 0.5
+  r_b: 0.3
 training:
-  optimizer: AdamW
-  lr: 0.0003
+  epochs: 1
+  batch_size: 32
+  lr: 0.0005
   weight_decay: 0.0005
-  batch_size: 128
-  epochs_per_session: 3
-  replay_per_session: 800
-  negative_focal_gamma: 2.0
-  asymmetric_weight: 0.5
-  distill_weight: 0.5
-evaluation:
-  split: val
-  metric: global_macro_top5_recall
-  # Primary CL metrics need only the merged global curve. Disabling the
-  # redundant task-wise diagnostic halves full-run evaluation I/O.
-  task_matrix_diagnostic: false
-  prototype_weight: 0.35
-  prior_tau: 0.20
+  grad_clip: 5.0
 runtime:
   device: cuda
-  num_workers: 4
-  # Zero disables sampling caps: all available train/evaluation records are used.
-  max_train_samples_per_view: 0
-  max_eval_samples_per_view: 0
+  num_workers: 0
+  save_checkpoints: false
+data:
+  skill_train_pairs: data/skill_train.txt
+  skill_val_pairs: data/skill_val.txt
+  skill_ego_features: data/ego_features
+  skill_exo_features: data/exo_features
+  anticipation_annotations: data/anticipation_annotations
+  anticipation_procedures: data/video_meta_downsampled.json
+  anticipation_features: data/anticipation_features
+model:
+  temporal_dim: 256
+  analytic_expansion_dim: 512
+  router_expansion_dim: 512
+  ridge: 1.0
+  bottleneck: 128
+  router_score_scale: 8.0
+  router_temperature: 1.0
+  entropy_threshold: 0.85
+  global_weight: 1.0
+  expert_weight: 0.6
+  prototype_weight: 0.2
+  prior_tau: 0.1
+  distill_weight: 0.25
+  cross_view_weight: 0.1
+  negative_focal_gamma: 2.0
+  ema_rates: [0.9, 0.99]
+  maturity_start_experts: 3
+  maturity_full_experts: 6
+  untrained_view_weight: 0.75
+  noun_prototypes_per_class: 3
+  noun_prototype_spawn_similarity: 0.82
+  reliability_temperature: 0.2
+  reliability_min_scale: 0.25
+  reliability_max_scale: 1.5
+  reliability_min_observations: 256

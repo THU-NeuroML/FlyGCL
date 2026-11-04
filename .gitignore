@@ -67,3 +67,5 @@ dist/
 *.tar.gz
 *.tgz
 *.ipynb
+!biological_mechanism/cpu_demo.ipynb
+.ipynb_checkpoints/

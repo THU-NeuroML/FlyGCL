@@ -36,10 +36,10 @@ def runtime_identity(device: str) -> dict[str, Any]:
 
 def source_identity(root: Path) -> dict[str, Any]:
     files = {str(path.relative_to(root)): file_sha256(path) for path in sorted((root / "flymodel" / "main").glob("*.py"))}
-    return {"files": files, "sha256": canonical_sha256(files), "runtime_imports_legacy_packages": False}
+    return {"files": files, "sha256": canonical_sha256(files)}
 
 
 def training_source_identity(root: Path) -> dict[str, Any]:
     names = ("data.py", "experiment.py", "metrics.py", "model.py")
     files = {f"flymodel/main/{name}": file_sha256(root / "flymodel" / "main" / name) for name in names}
-    return {"files": files, "sha256": canonical_sha256(files), "runtime_imports_legacy_packages": False}
+    return {"files": files, "sha256": canonical_sha256(files)}

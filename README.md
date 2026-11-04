@@ -53,7 +53,9 @@ git clone https://github.com/THU-NeuroML/FlyGCL.git
 cd FlyGCL
 ```
 
-Then follow the corresponding guide:
+For a small CPU example, open the [biological mechanism notebook](biological_mechanism/cpu_demo.ipynb). It generates a continual odor stream, builds a model informed by real FlyWire connectome statistics, and trains and compares Baseline, EL, MoE, and MoE+EL in one run. The notebook includes dependency installation, data visualization, model summaries, training progress, and evaluation. Package installation: about 2 minutes including JupyterLab. CPU demo runtime: about 15 seconds after installation, including kernel startup and plotting. Measured on an Apple M4 Pro with macOS 26.3.1, Python 3.12 and two CPU threads; installation used a fresh environment without pip caching and depends on download speed.
+
+For the full experiments, follow the corresponding guide:
 
 1. [Visual recognition guide](visual_recognition/README.md)
 2. [Vision-language guide](vision_language/README.md)

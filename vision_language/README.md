@@ -4,10 +4,15 @@ This package implements FlyGCL with CLIP ViT-B/16 and LoRA experts for continual
 
 ## Installation
 
+Use the same PyTorch 2.5.1 / CUDA 12.4 build as the visual-recognition package. The PyTorch versions remain pinned when installing the CLIP-specific dependencies.
+
 ```bash
 conda create -n flygcl-clip python=3.10 -y
 conda activate flygcl-clip
-pip install -r requirements.txt
+python -m pip install torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 \
+  --index-url https://download.pytorch.org/whl/cu124
+python -m pip install -r requirements.txt \
+  torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1
 ```
 
 ## Data
@@ -16,6 +21,8 @@ pip install -r requirements.txt
 - ImageNet-R uses the split manifests in `dataset_reqs/imagenet_r_split/`; place `train_list.txt` and `val_list.txt` in the dataset root expected by the loader.
 
 ## Run
+
+Both datasets use five sessions, a 50% disjoint-class ratio, and a 30% blurry-sample redistribution ratio, matching the manuscript protocol.
 
 CIFAR-100, one seed:
 

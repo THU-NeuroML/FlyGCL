@@ -12,12 +12,14 @@ This package implements FlyGCL for online Si-Blurry class-incremental image reco
 
 ## Installation
 
+The commands below use the PyTorch 2.5.1 / CUDA 12.4 build for Linux.
+
 ```bash
 conda create -n flygcl-vision python=3.10 -y
 conda activate flygcl-vision
-pip install torch==1.13.0 torchvision==0.14.0 torchaudio==0.13.0 \
-  --index-url https://download.pytorch.org/whl/cu117
-pip install timm numpy pandas scikit-learn matplotlib
+python -m pip install torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 \
+  --index-url https://download.pytorch.org/whl/cu124
+python -m pip install -r requirements.txt
 ```
 
 ## Data

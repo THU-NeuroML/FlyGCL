@@ -1,1 +1,0 @@
-"""FlyGCL Action Anticipation implementation."""

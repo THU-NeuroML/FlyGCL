@@ -23,7 +23,7 @@ pip install -e ./peft_lsy
 pip install -e ./lerobot_lsy
 ```
 
-Install LIBERO and its simulator dependencies in the same environment before running the experiments.
+For LIBERO evaluation, follow [CLARE's installation instructions](https://github.com/learnsyslab/clare#evaluation): clone [gym-libero](https://github.com/ZhangYi1999/gym-libero), then run `python -m pip install -e .` from its directory in the same environment. Run `python test/test_gym_libero.py` there to verify the installation.
 
 ## Data and pretrained policy
 

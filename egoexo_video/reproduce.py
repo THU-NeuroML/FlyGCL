@@ -1,123 +1,63 @@
 #!/usr/bin/env python3
+"""Run the EgoExoLearn skill-assessment or action-anticipation benchmark."""
 from __future__ import annotations
 
 import argparse
+import shlex
 import subprocess
 import sys
 from pathlib import Path
 
 
 PACKAGE = Path(__file__).resolve().parent
-FLYGCL = PACKAGE / "flygcl"
-CONFIGS = FLYGCL / "configs"
+CONFIGS = PACKAGE / "flygcl" / "configs"
 
 
-def run(*arguments: object) -> None:
-    command = [sys.executable, *map(str, arguments)]
-    print("[run]", " ".join(command), flush=True)
-    subprocess.run(command, cwd=PACKAGE, check=True)
+def parser() -> argparse.ArgumentParser:
+    result = argparse.ArgumentParser(description=__doc__)
+    benchmarks = result.add_subparsers(dest="benchmark", required=True)
+    skill = benchmarks.add_parser("skill", help="Run continual skill assessment")
+    anticipation = benchmarks.add_parser("anticipation", help="Run continual action anticipation")
+    for command in (skill, anticipation):
+        command.add_argument("--config", type=Path, help="YAML configuration; defaults to flygcl/configs/<benchmark>.yaml")
+        command.add_argument("--seeds", nargs="+", type=int, choices=(42, 43, 44),
+                             help="Select seeds from the configured 42, 43, 44 runs")
+        command.add_argument("--device", help="Override the configured device, for example cuda or cpu")
+        command.add_argument("--num-workers", type=int, help="Override the number of data-loader workers")
+        command.add_argument("--gpus", help="Comma-separated GPU IDs for parallel runs; otherwise run sequentially")
+        command.add_argument("--output-root", type=Path, default=PACKAGE / "flygcl" / "runs")
+        command.add_argument("--force", action="store_true", help="Rerun completed jobs")
+        command.add_argument("--dry-run", action="store_true", help="List planned jobs without reading datasets or training")
+    anticipation.add_argument("--annotation-root", type=Path, help="Directory containing the annotation CSVs and valid label lists")
+    anticipation.add_argument("--feature-root", type=Path, help="Directory containing video .pt features")
+    anticipation.add_argument("--procedure-metadata", type=Path, help="Path to video_meta_downsampled.json")
+    return result
 
 
-def reproduce_skill(args: argparse.Namespace) -> None:
-    root = FLYGCL / "runs/skill"
-    tl_root, ego_root, rn_root = root / "tl", root / "ego", root / "rn"
-    for seed in args.seeds:
-        tl = tl_root / f"seed_{seed}"
-        ego = ego_root / f"seed_{seed}"
-        rn = rn_root / f"seed_{seed}"
-        common = ("--seed", seed, "--num-workers", args.num_workers)
-        run(
-            "-m", "flygcl.anchor.train", "--config", CONFIGS / "skill_anchor.yaml",
-            "--output-dir", tl / "base", *common, "--auto-resume",
-        )
-        run(
-            "-m", "flygcl.skill.train_tl", "--config", CONFIGS / "skill_tl.json",
-            "--base-run", tl / "base", "--output-dir", tl / "expert",
-            *common, "--device", args.device, "--auto-resume",
-        )
-        run(
-            "-m", "flygcl.skill.evaluate_tl", "--expert-run", tl / "expert",
-            "--base-run", tl / "base", "--output-dir", tl / "fusion", "--seed", seed,
-        )
-        run(
-            "-m", "flygcl.skill.train_ego", "--config", CONFIGS / "skill_ego.json",
-            "--output-dir", ego / "train", *common, "--device", args.device,
-            "--batch-size", 96, "--auto-resume",
-        )
-        run(
-            "-m", "flygcl.skill.evaluate_ego", "--run", ego / "train",
-            "--config", CONFIGS / "skill_ego.json", "--output-dir", ego / "evaluation_fixed",
-            "--seed", seed,
-        )
-        run(
-            "-m", "flygcl.skill.train_rn",
-            "--config", CONFIGS / "skill_ego.json",
-            "--ego-checkpoint", ego / "train/checkpoint.pt", "--ego-run", ego / "train",
-            "--output-dir", rn / "train", *common, "--device", args.device,
-            "--batch-size", 64, "--epochs", 12, 14, 9, 6,
-            "--learning-rate", 0.00012, "--relation-weight", 0.0,
-            "--pair-correction-weight", 0.0, "--hard-focus-weight", 0.0,
-            "--ema-decay", 0.985, "--auto-resume",
-        )
-        run(
-            "-m", "flygcl.skill.evaluate_rn",
-            "--ego-run", ego / "train", "--rn-run", rn / "train",
-            "--tl-base", tl / "base", "--tl-expert", tl / "expert",
-            "--config", CONFIGS / "skill_ego.json",
-            "--output-dir", rn / "rn_evaluation_fixed", "--seed", seed,
-        )
-    run(
-        "-m", "flygcl.skill.aggregate_tl", "--output-root", tl_root,
-        "--seeds", *args.seeds,
-    )
-    run(
-        "-m", "flygcl.skill.aggregate_ego", "--root", ego_root,
-        "--output-dir", ego_root / "multiseed", "--seeds", *args.seeds,
-    )
-    run(
-        "-m", "flygcl.skill.aggregate_rn", "--head", "rn",
-        "--root", rn_root, "--output-dir", rn_root / "multiseed",
-        "--seeds", *args.seeds,
-    )
-
-
-def reproduce_anticipation(args: argparse.Namespace) -> None:
-    root = FLYGCL / "runs/anticipation"
-    for setting in ("ego_exo", "ego_only", "exo_only"):
-        setting_root = root / setting
-        for seed in args.seeds:
-            run(
-                "-m", "flygcl.anticipation.train",
-                "--config", CONFIGS / "anticipation.yaml",
-                "--feature-root", Path(args.feature_root).resolve(),
-                "--annotation-root", Path(args.annotation_root).resolve(),
-                "--output-dir", setting_root / f"seed_{seed}",
-                "--seed", seed, "--input-setting", setting,
-                "--device", args.device, "--num-workers", args.num_workers,
-            )
-        run(
-            "-m", "flygcl.anticipation.aggregate",
-            "--input-root", setting_root, "--seeds", *args.seeds,
-        )
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Run FlyGCL ego-exo experiments")
-    subparsers = parser.add_subparsers(dest="benchmark", required=True)
-    skill = subparsers.add_parser("skill", help="Run continual skill assessment")
-    anticipation = subparsers.add_parser("anticipation", help="Run continual action anticipation")
-    for child in (skill, anticipation):
-        child.add_argument("--seeds", nargs="+", type=int, default=[42, 43, 44])
-        child.add_argument("--device", default="cuda")
-        child.add_argument("--num-workers", type=int, default=4)
-    anticipation.add_argument("--feature-root", required=True)
-    anticipation.add_argument("--annotation-root", required=True)
-    args = parser.parse_args()
-    if args.benchmark == "skill":
-        reproduce_skill(args)
-    else:
-        reproduce_anticipation(args)
-    return 0
+def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    config = (args.config or CONFIGS / f"{args.benchmark}.yaml").expanduser().resolve()
+    root = args.output_root.expanduser().resolve()
+    command = [sys.executable, "-m", "flygcl.launch",
+               "--benchmark", args.benchmark, "--config", str(config),
+               "--output-root", str(root), "--manifest-root", str(root / "manifests"),
+               "--log-root", str(root / "logs"), "--summary-root", str(root / "summary")]
+    for name in ("device", "num_workers", "gpus"):
+        value = getattr(args, name)
+        if value is not None:
+            command.extend(("--" + name.replace("_", "-"), str(value)))
+    if args.seeds is not None:
+        command.extend(("--seeds", *map(str, args.seeds)))
+    if args.benchmark == "anticipation":
+        for name in ("annotation_root", "feature_root", "procedure_metadata"):
+            value = getattr(args, name)
+            if value is not None:
+                command.extend(("--" + name.replace("_", "-"), str(value.expanduser().resolve())))
+    for name in ("force", "dry_run"):
+        if getattr(args, name):
+            command.append("--" + name.replace("_", "-"))
+    print("[run] " + shlex.join(command), flush=True)
+    return subprocess.run(command, cwd=PACKAGE, check=False).returncode
 
 
 if __name__ == "__main__":

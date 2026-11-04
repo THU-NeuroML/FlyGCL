@@ -1,6 +1,5 @@
-# Versions below are the versions recorded in the historical `continual`
-# environment used by the recovered runs.  PyTorch/CUDA should be installed
-# first from the matching official PyTorch index (see README).
+# Dependencies for the CLIP experiments. Install PyTorch/CUDA first
+# from the matching official PyTorch index (see README).
 numpy==1.24.4
 scipy==1.8.1
 pandas==1.4.3

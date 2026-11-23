@@ -1,0 +1,11 @@
+_base_: base.yml
+lr: 0.0001
+output_root: ../flygcl/runs/fitness/ac/ego_only/derpp
+continual_algorithm: derpp
+continual_algorithm_buffer_ratio: 0.2
+continual_algorithm_replay_batch_ratio: 0.2
+continual_algorithm_distill_alpha: 0.5
+flyprompt_enabled: false
+ppcl_enabled: false
+l2p_enabled: false
+dualprompt_enabled: false

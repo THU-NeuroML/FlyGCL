@@ -1,0 +1,17 @@
+epochs_per_task: 1
+seed: 42
+randomize_order: false
+num_tasks: 4
+root_path: ../data/egoexo_fitness/processed_features
+train_list: annotations/fitness_train.txt
+val_list: annotations/fitness_val.txt
+batch_size: 128
+workers: 4
+input_size: 512
+num_samples: 10
+use_exo: false
+triplet_loss: false
+relation_network: false
+n: 50
+m: 30
+exo_root_path: null

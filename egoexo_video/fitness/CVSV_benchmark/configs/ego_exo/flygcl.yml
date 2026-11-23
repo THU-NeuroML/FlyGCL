@@ -1,0 +1,16 @@
+_base_: base.yml
+output_root: ../flygcl/runs/fitness/cvsv/ego_exo/flygcl
+lr: 0.00005
+num_samples: 10
+relation_network: false
+continual_algorithm: lwf
+lwf_alpha: 0.5
+flyprompt_enabled: true
+ppcl_enabled: true
+ppcl_router_type: subspace
+ppcl_router_M: 1
+ppcl_subspace_k: 16
+ppcl_topL: 2
+ppcl_gamma: 15.0
+ppcl_adapter_bottleneck: 64
+ppcl_train_raan_after_task1: true

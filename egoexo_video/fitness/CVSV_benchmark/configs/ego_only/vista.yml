@@ -1,0 +1,15 @@
+_base_: base.yml
+output_root: ../flygcl/runs/fitness/cvsv/ego_only/vista
+lr: 5.0e-05
+m1: 1.5
+continual_algorithm: lwf
+lwf_alpha: 2.0
+ppcl_enabled: true
+ppcl_router_type: subspace
+ppcl_router_M: 1
+ppcl_subspace_k: 4
+ppcl_topL: 2
+ppcl_gamma: 15.0
+ppcl_eps: 1e-6
+ppcl_adapter_bottleneck: 128
+ppcl_train_raan_after_task1: true

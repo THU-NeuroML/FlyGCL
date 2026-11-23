@@ -1,0 +1,12 @@
+_base_: base.yml
+output_root: ../flygcl/runs/fitness/cvsd/ego_exo_raan_rn/flyprompt
+lr: 0.0002
+triplet_loss: true
+relation_network: false
+m1: 1.2
+m2: 1.0
+continual_algorithm: none
+continual_algorithm_buffer_ratio: 0.1
+continual_algorithm_replay_batch_ratio: 0.1
+continual_algorithm_distill_alpha: 0.5
+flyprompt_enabled: true

@@ -1,0 +1,13 @@
+_base_: base.yml
+lr: 0.0001
+output_root: ../flygcl/runs/fitness/ac/ego_only/dualprompt
+continual_algorithm: none
+dualprompt_enabled: true
+dualprompt_g_prompt_len: 5
+dualprompt_e_prompt_len: 5
+dualprompt_top_k: 1
+dualprompt_use_task_id_train: true
+dualprompt_use_task_id_eval: false
+flyprompt_enabled: false
+ppcl_enabled: false
+l2p_enabled: false

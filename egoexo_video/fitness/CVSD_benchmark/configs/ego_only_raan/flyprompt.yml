@@ -1,0 +1,9 @@
+_base_: base.yml
+output_root: ../flygcl/runs/fitness/cvsd/ego_only_raan/flyprompt
+lr: 0.0002
+continual_algorithm: none
+continual_algorithm_buffer_ratio: 0.1
+continual_algorithm_replay_batch_ratio: 0.1
+m1: 1.2
+m2: 1.0
+flyprompt_enabled: true

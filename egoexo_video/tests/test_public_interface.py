@@ -18,6 +18,19 @@ def _environment():
     return {**os.environ, "PYTHONPATH": str(ROOT)}
 
 
+@pytest.mark.parametrize(("task", "settings"), (("cvsd", 3), ("ac", 2), ("cvsv", 2), ("gev", 2)))
+def test_fitness_public_entry_point_from_another_directory(tmp_path, task, settings):
+    output = tmp_path / "runs"
+    completed = subprocess.run([
+        sys.executable, str(ROOT / "reproduce.py"), "fitness", task, "--seeds", "42",
+        "--feature-root", "my_features", "--output-root", str(output), "--dry-run",
+    ], cwd=tmp_path, capture_output=True, text=True, check=True)
+    jobs = completed.stdout.splitlines()
+    assert len(jobs) == settings
+    assert all(str(tmp_path / "my_features") in job and "--seed 42" in job for job in jobs)
+    assert not output.exists()
+
+
 def test_selected_seed_dry_run_does_not_create_artifacts(tmp_path):
     for benchmark, count in (("skill", 3), ("anticipation", 2)):
         destinations = {

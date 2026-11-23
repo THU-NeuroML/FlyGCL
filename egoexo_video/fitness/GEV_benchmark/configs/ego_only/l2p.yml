@@ -1,0 +1,12 @@
+_base_: base.yml
+output_root: ../flygcl/runs/fitness/gev/ego_only/l2p
+tasks_order: [1, 2, 3, 4]
+lr: 0.0001
+continual_algorithm: none
+l2p_enabled: true
+l2p_pool_size: 10
+l2p_topK: 5
+l2p_router_M: 1
+l2p_adapter_bottleneck: 64
+l2p_sim_lambda: 0.5
+l2p_diversed_selection: true

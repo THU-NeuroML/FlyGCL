@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the EgoExoLearn skill-assessment or action-anticipation benchmark."""
+"""Run the EgoExoLearn and EgoExo-Fitness continual video benchmarks."""
 from __future__ import annotations
 
 import argparse
@@ -7,6 +7,8 @@ import shlex
 import subprocess
 import sys
 from pathlib import Path
+
+from fitness import launch as fitness_launch
 
 
 PACKAGE = Path(__file__).resolve().parent
@@ -31,11 +33,14 @@ def parser() -> argparse.ArgumentParser:
     anticipation.add_argument("--annotation-root", type=Path, help="Directory containing the annotation CSVs and valid label lists")
     anticipation.add_argument("--feature-root", type=Path, help="Directory containing video .pt features")
     anticipation.add_argument("--procedure-metadata", type=Path, help="Path to video_meta_downsampled.json")
+    fitness_launch.add_arguments(benchmarks)
     return result
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
+    if args.benchmark == "fitness":
+        return fitness_launch.run(args)
     config = (args.config or CONFIGS / f"{args.benchmark}.yaml").expanduser().resolve()
     root = args.output_root.expanduser().resolve()
     command = [sys.executable, "-m", "flygcl.launch",

@@ -1,0 +1,15 @@
+_base_: base.yml
+output_root: ../flygcl/runs/fitness/cvsv/ego_only/sprompt
+lr: 1.0e-05
+m1: 1.2
+m2: 1.0
+continual_algorithm: none
+flyprompt_enabled: false
+ppcl_enabled: true
+ppcl_router_type: kmeans
+ppcl_router_M: 1
+ppcl_subspace_k: 16
+ppcl_topL: 1
+ppcl_gamma: 10.0
+ppcl_adapter_bottleneck: 64
+ppcl_train_raan_after_task1: true

@@ -1,0 +1,12 @@
+_base_: base.yml
+output_root: ../flygcl/runs/fitness/cvsd/ego_only_raan/l2p
+lr: 0.0001
+continual_algorithm: none
+continual_algorithm_buffer_ratio: 0.1
+continual_algorithm_replay_batch_ratio: 0.1
+l2p_enabled: true
+l2p_pool_size: 4
+l2p_topK: 2
+l2p_router_M: 1
+l2p_adapter_bottleneck: 64
+l2p_sim_lambda: 0.5

@@ -1,0 +1,10 @@
+_base_: base.yml
+output_root: ../flygcl/runs/fitness/cvsd/ego_exo_raan_rn/none
+lr: 0.0001
+num_samples: 20
+triplet_loss: false
+relation_network: true
+continual_algorithm: none
+continual_algorithm_buffer_ratio: 0.1
+continual_algorithm_replay_batch_ratio: 0.1
+continual_algorithm_distill_alpha: 0.5

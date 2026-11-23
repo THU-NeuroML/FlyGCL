@@ -1,0 +1,7 @@
+_base_: base.yml
+output_root: ../flygcl/runs/fitness/cvsv/ego_only/none
+lr: 0.0001
+continual_algorithm: none
+continual_algorithm_buffer_ratio: 0.1
+continual_algorithm_replay_batch_ratio: 0.1
+continual_algorithm_distill_alpha: 0.5

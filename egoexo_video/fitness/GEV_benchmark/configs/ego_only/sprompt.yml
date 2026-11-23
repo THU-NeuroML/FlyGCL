@@ -1,0 +1,12 @@
+_base_: base.yml
+output_root: ../flygcl/runs/fitness/gev/ego_only/sprompt
+lr: 0.0001
+continual_algorithm: none
+ppcl_enabled: true
+ppcl_router_type: kmeans
+ppcl_router_M: 1
+ppcl_kmeans_k: 32
+ppcl_topL: 1
+ppcl_gamma: 10.0
+ppcl_adapter_bottleneck: 64
+ppcl_train_raan_after_task1: false

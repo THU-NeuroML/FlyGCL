@@ -26,7 +26,7 @@ This repository collects FlyGCL implementations across four application scenario
 |---|---|---|---|
 | 🖼️ [Visual recognition](visual_recognition/) | ViT-B/16 | Prompt, adapter, or LoRA experts | CIFAR-100, ImageNet-R, CUB-200 |
 | 🔤 [Vision-language learning](vision_language/) | CLIP ViT-B/16 | LoRA experts | CIFAR-100, ImageNet-R |
-| 🎥 [Ego-exo video understanding](egoexo_video/) | Video feature encoders | Adapter experts | EgoExoLearn skill assessment and action anticipation |
+| 🎥 [Ego-exo video understanding](egoexo_video/) | Video feature encoders | Adapter experts | EgoExoLearn and EgoExo-Fitness |
 | 🤖 [Vision-language-action learning](vision_language_action/) | DiT flow-matching policy | Adapter experts | Continual LIBERO manipulation |
 
 The [biological mechanism experiments](biological_mechanism/) use a fixed FlyWire-informed ORN–PN–KC encoder to isolate spatial expert specialization and multi-timescale integration under controlled continual odor streams.
@@ -38,7 +38,7 @@ FlyGCL/
 ├── biological_mechanism/    # Controlled Drosophila olfactory experiments
 ├── visual_recognition/       # Online Si-Blurry image recognition
 ├── vision_language/          # Continual CLIP adaptation
-├── egoexo_video/             # EgoExoLearn skill and anticipation pipelines
+├── egoexo_video/             # EgoExoLearn and EgoExo-Fitness pipelines
 └── vision_language_action/   # Online GCL and offline CL on LIBERO
 ```
 

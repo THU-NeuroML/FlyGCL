@@ -1,0 +1,6 @@
+_base_: base.yml
+output_root: ../flygcl/runs/fitness/cvsd/ego_only_raan/derpp
+lr: 0.0001
+continual_algorithm: derpp
+continual_algorithm_buffer_ratio: 0.2
+continual_algorithm_replay_batch_ratio: 0.2

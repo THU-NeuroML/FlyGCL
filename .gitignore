@@ -51,6 +51,8 @@ hf_cache/
 /vision_language_action/offline/models/
 *.npy
 *.npz
+!egoexo_video/fitness/GEV_benchmark/annotations/gev_labels.npz
+!egoexo_video/fitness/GEV_benchmark/annotations/text_features.npz
 *.pkl
 *.pickle
 *.bag

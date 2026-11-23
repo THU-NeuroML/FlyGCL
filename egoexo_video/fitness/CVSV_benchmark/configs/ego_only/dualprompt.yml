@@ -1,0 +1,16 @@
+_base_: base.yml
+output_root: ../flygcl/runs/fitness/cvsv/ego_only/dualprompt
+lr: 5.0e-05
+continual_algorithm: none
+flyprompt_enabled: false
+ppcl_enabled: false
+dualprompt_enabled: true
+dualprompt_g_prompt_len: 5
+dualprompt_e_prompt_len: 5
+dualprompt_top_k: 1
+dualprompt_init_std: 0.02
+dualprompt_alpha_g: 1.0
+dualprompt_alpha_e: 1.0
+dualprompt_use_task_id_train: true
+dualprompt_use_task_id_eval: false
+dualprompt_key_loss_weight: 0.0
